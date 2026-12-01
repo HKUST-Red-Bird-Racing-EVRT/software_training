@@ -1,15 +1,20 @@
 # Project: Front dash firmware
 ## Introduction
-In this project you work on real car firmware: the front dash of the gen6 car. It's an ATmega328PA with 3 MCP2515 CAN controllers, a 20×4 LCD, an SD card logger, a rotary encoder and an HC-12 radio. (PlatformIO calls the chip `ATmega328P`. The P and PA are pin-compatible.) Parts of the firmware are cut out and marked `PROJECT TODO (Task N)`. You put them back.
+In this project you work on real car firmware: the front dash of the gen6 car. It's an ATmega328PA with 3 MCP2515 CAN controllers, a 2004 (20 char x 4 lines) LCD, an SD card logger, a rotary encoder and an HC-12 radio. (PlatformIO calls the chip `ATmega328P`. The P and PA are pin-compatible.) Parts of the firmware are cut out and marked `PROJECT TODO (Task N)`. Your task is to complete them.
 
 This project has 5 parts.
 - Part 1: Warm-up: the pin map, number formatting, a log decoder.
+  - Deadline 2026-12-20 23:59
 - Part 2: Embedded basics: timeouts, the encoder (advanced), an LCD page.
+  - Deadline 2026-12-27 23:59
 - Part 3: CAN: unpacking the VCU frames.
+  - Deadline 2026-12-27 23:59
 - Part 4: Reliability: saving the odometer, logging to the SD card (advanced).
+  - Deadline 2027-01-03 23:59
 - Part 5: Design: radio telemetry.
+  - Deadline 2027-01-03 23:59
 
-**Required:** Tasks 1 to 5, 7 to 10, and 12. 
+**Required:** Tasks 1 – 5, 7 – 10, and 12.  
 **Advanced (optional):** Tasks 6 and 11. 
 
 Some tasks use things we haven't covered in training, so they have a **Background** section that explains what you need. Every task that needs more than filling a blank has a **What to do** list. Finish the required tasks first.
@@ -35,13 +40,13 @@ Some tasks use things we haven't covered in training, so they have a **Backgroun
 | 2 | Task 6 Encoder (advanced) | +5 | Checks pass |
 | 4 | Task 11 SD logger (advanced) | +5 | Read against the steps |
 
-"Checks pass" means the checks in this repo **and** hidden test cases I run when grading. Passing the checks you can see doesn't guarantee full marks. Write code that's right for every input, not code that only passes the given cases.
+"Checks pass" means the checks in this repo **and** hidden test cases we run when grading. Passing the checks you can see doesn't guarantee full marks. Write code that's right for every input, not code that only passes the given cases.
 
 ***The specs in this project are not the same as the car's.*** Frame layouts, display formats, the log format and the EEPROM layout are all changed. Code copied from the race firmware does not pass the checks. Work from the comments in these files.
 
 Create a repo called `rbr-sf-front-dash`, copy this project into it, finish the tasks, then send the link on the [training website](https://rbrevrt.hkust.edu.hk/training). Use what you learnt in Homework 2: commit as you go, I ***WILL*** check your commit history :D.
 
-> **Note:** your git commit history may be checked. Commit after each task with the message given, so the history shows how your work progressed. One big commit at the end, or a history that doesn't match your work, will be questioned or have mark penalties. (this is also an exercise for you to get used to using git/github in general)
+> **Note:** your git commit history may be checked. Commit after each task with the message given, so the history shows how your work progressed. One big commit at the end, or a history that doesn't match your work, will be questioned or have mark penalties. (this is also an exercise for you to get used to using Git/GitHub in general)
 
 Your repo should look like this when you are done:
 ```
@@ -55,7 +60,7 @@ rbr-sf-front-dash/
 ```
 
 ### Files you edit
-Only edit the files with a `PROJECT TODO` in them, plus `answers.md`. Find the TODOs with the following command, or search each file with Ctrl + F:
+Only edit the files with a `PROJECT TODO` in them, plus `answers.md`. You can find the TODOs with `Ctrl + Shift + F`, or search each file individually with `Ctrl + F`. If you wanna be nerdy, you can do
 ```
 grep -rn "PROJECT TODO" include lib src tools
 ```
@@ -89,10 +94,10 @@ static assertion failed: Task 2: formatSignedInt2(7) should be "+07"
 If you see `non-constant condition for static assertion` instead, the error just above it says what's wrong (often a variable without a starting value, see Task 10). Don't edit the tests to make them pass since I will run them myselves with a few "Hidden test cases :D" ~~haha I love cse inspiration~~. Leave every check you've passed on `1` when you submit.
 
 ### Python
-Tasks 1, 4 and 12 have Python scripts. Run them with `python3 tools/check_pinmap.py`, `python3 tools/decode_log.py` and `python3 tools/ground_station.py`. On Windows, type `py` instead of `python3`.
+Tasks 1, 4 and 12 have Python scripts. Run them with `python3 tools/check_pinmap.py`, `python3 tools/decode_log.py` and `python3 tools/ground_station.py`. On Windows, use `py` instead of `python3`.
 
 ### Hardware
-You don't need a pcb to finish this project. The `(bench)` steps are optional, for when the actual pcb is available for testing.
+You don't need a PCB to finish this project. The `(bench)` steps are optional, for when the actual pcb is available for testing.
 
 ## Before you start
 Read these files in this order. Every task assumes you know them. Each has one thing to find out.
@@ -128,21 +133,30 @@ For this task, fill in the blanks in `hexNibble`, `formatHexByte`, `formatSigned
 
 #### Background
 - A `char` is just a number. `'0'` is 48, `'1'` is 49, … `'9'` is 57, so `'0' + 7` is `'7'`. Letters work the same way: `'A' + 2` is `'C'`.
-- One hex digit holds 4 bits (a nibble), so a byte is 2 hex digits: `0x3C` is `3` (high nibble) and `C` (low nibble).
+- A byte is 8 bits, a nibble is 4 bits, so one byte has two nibbles. A byte is usually represented in hex in the format of `0xAB`, where the `0x` signifies a hexadecimal notation (base 16), the `AB` being the data, (10) of (16^1) + (11) of (16^0) = 160+11 = 171 (base 10)
+- "High" means most siginficant bits (i.e. largest power(s)), "low" means least signficant bits; in the 16-bit value `0x12AB`, `12` is the high byte, while `AB` is the low byte; in the byte `0x3C`, `3` is the high nibble, `C` is the low nibble.
+- Note how a nibble contains 1 hex digit, and a hex contains 2 hex digits.
+- A note on notations:
+  - `0b` is base 2 (bin);
+  - `0o` is base 8 (oct) in newer languages;
+  - `0` is ***also*** base 8 (oct), more commonly in older language, so `012` is actually `0o12` = 8+2 = 10;
+  - `0d` is base 10 (dec) but rarely used;
+  - `0x` is base 16 (hex);
+  - any number that doesn't start in 0 is implicitly understood as decimal.
 - A C string is an array of `char` that ends with `'\0'`. The functions write into `dest`, an array the caller gives them.
-- `x / 10` drops the last digit, and `x % 10` is the last digit: `25 / 10` is `2`, `25 % 10` is `5`.
+- `x / 10` drops the last decimal digit of `x`, and `x % 10` gives you the last decimal digit of `x`: `253 / 10` is `25`, `253 % 10` is `3`.
 
 We don't use `sprintf` on the dash. It costs about 1.5 KB of flash, and its output width changes with the value. On an LCD, a field that gets shorter leaves old characters behind.
 
-The temperature clamps to ±99 because the BMS sends an `int8_t`. Without the clamp, -128 °C prints as garbage. A wrong number on a dash is worse than a pinned one.
+The temperature clamps to ±99 because the BMS sends an `int8_t`. Without the clamp, -128 °C prints as garbage. A wrong number on a dash is worse than a pinned one. The rules-permitted temperature is between 0-60 degrees, so anything outside that range is not expected. Wasting screen space (using 4 instead of 3 chars) or development to accommodate for things that can't happen, what we call "don't care conditions", is a common pitfall in embedded engineering.
 
 Check: `CHECK_TASK_2`. In `answers.md`, explain why `hexNibble` uses `'A' + n - 10`. Commit with the message `Formatting helpers`.
 
 ### Task 3: Throttle (4 marks)
-Fill in the one blank in `throttlePercent()`: the type. The sensor reads 0.5 V to 4.5 V, and the bottom and top 3 % snap to 0 / 100 so a resting foot doesn't show 1 %.
+Fill in the one blank in `throttlePercent()`: the type. The sensor reads 0.5 V to 4.5 V, and the bottom and top 3 % snap to 0 or 100 so a resting foot doesn't show 1 %.
 
 #### Background
-On the AVR, `int` is only 16 bits, so it holds up to 32 767. C++ does arithmetic in `int` unless a value is bigger, so `uint16_t(818) * 100` overflows. `static_cast<T>(x)` turns `x` into type `T` *before* the multiplication, so the multiplication happens in `T`. The fixed-width types are `uint8_t` (0 to 255), `uint16_t` (0 to 65 535) and `uint32_t` (0 to about 4 billion).
+On the AVR, `int` is only 16 bits, so it holds up to 32 767. C++ does arithmetic in `int` unless a value is bigger, so `uint16_t(818) * 100` overflows. `static_cast<T>(x)` turns `x` into type `T` *before* the multiplication, so the multiplication happens in `T`. The fixed-width types are `uint8_t` (0 to 255), `uint16_t` (0 to 65 535) and `uint32_t` (0 to about 4 billion), as well as the platform-specific `__uint24` that you can ignore for now (0 to 16777215).
 
 Check: `CHECK_TASK_3`. In `answers.md`, explain why `uint16_t` gives a wrong answer here. Commit with the message `Throttle percentage`.
 
