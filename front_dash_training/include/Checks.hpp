@@ -61,14 +61,16 @@ namespace checks
 		in.hall_sensor = hall;
 		in.status.byte = st;
 		in.faults.byte = ft;
-		TelemetryFramePedal out = unpackPedal(in.fromCanFrame());
+		TelemetryFramePedal out{};
+		out.fromCanFrame(in.toCanFrame());
 		return out.apps_5v == a5 && out.apps_3v3 == a3 && out.brake == br && out.hall_sensor == hall &&
 			   out.status.byte == st && out.faults.byte == ft;
 	}
 	constexpr bool motorRoundTrip(uint16_t tq, uint16_t rpm, uint16_t err, uint16_t warn)
 	{
 		TelemetryFrameMotor in{tq, rpm, err, warn};
-		TelemetryFrameMotor out = unpackMotor(in.fromCanFrame());
+		TelemetryFrameMotor out{};
+		out.fromCanFrame(in.toCanFrame());
 		return out.torque_val == tq && out.motor_rpm == rpm && out.motor_error == err && out.motor_warn == warn;
 	}
 

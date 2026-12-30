@@ -339,13 +339,14 @@ void handleVcuFrame()
 {
 	switch (rx_frame.can_id)
 	{
-	case 0x700: // VCU pedals, 10-bit fields packed by TelemetryFramePedal::fromCanFrame()
-		car.pedal = unpackPedal(rx_frame);
+	case 0x700: // VCU pedals, 10-bit fields packed by TelemetryFramePedal::toCanFrame()
+		car.pedal.fromCanFrame(rx_frame);
 		last_rx_ms[static_cast<uint8_t>(Src::Pedal)] = millis();
 		break;
 	case 0x701: // VCU motor
 	{
-		TelemetryFrameMotor m = unpackMotor(rx_frame);
+		TelemetryFrameMotor m{};
+		m.fromCanFrame(rx_frame);
 		torque_val = static_cast<int16_t>(m.torque_val);
 		motor_rpm = static_cast<int16_t>(m.motor_rpm);
 		// Faults latch while driving, so a one-frame fault stays on screen until the encoder button clears it.

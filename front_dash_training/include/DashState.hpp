@@ -2,8 +2,8 @@
  * @file DashState.hpp
  * @author ChiHo (nganchihon@gmail.com)
  * @brief Car state decoded from the VCU telemetry frames.
- * @version 1.0
- * @date 2026-05-30
+ * @version 1.1
+ * @date 2026-11-26
  * @see can.h, Enums.hpp
  *
  * @copyright Copyright (c) 2026 Red Bird Racing
@@ -88,30 +88,48 @@ struct TelemetryFramePedal
     StateByteFaults faults; /**< Pedal Faults */
 
     /**
-     * @brief Pack into a 0x700 frame (layout v2).
-     * @details data[0] = status, data[1] = faults, data[2..6] = one 40-bit
-     * big-endian number: brake << 30 | apps_5v << 20 | apps_3v3 << 10 | hall_sensor.
-     * Each field is 10 bits. data[7] = 0. Bit by bit (bit 7 on the left):
+     * @brief Pack into a 0x700 frame, as the VCU sends it.
+     * @details data[0..4] = one 40-bit little-endian number:
+     * hall_sensor << 30 | brake << 20 | apps_3v3 << 10 | apps_5v.
+     * Each field is 10 bits. data[5] = status, data[6] = faults, data[7] = 0.
+     * Little-endian means the lowest byte comes first. Bit by bit (bit 7 on the left):
      *
-     *     data[2]   data[3]   data[4]   data[5]   data[6]
-     *     BBBBBBBB  BB555555  55553333  333333HH  HHHHHHHH
+     *     data[0]   data[1]   data[2]   data[3]   data[4]
+     *     55555555  33333355  BBBB3333  HHBBBBBB  HHHHHHHH
      *
-     * B = brake, 5 = apps_5v, 3 = apps_3v3, H = hall_sensor, each written from its
-     * bit 9 down to its bit 0. So data[3] holds brake bits 1-0, then apps_5v bits 9-4.
+     * 5 = apps_5v, 3 = apps_3v3, B = brake, H = hall_sensor. data[0] holds apps_5v
+     * bits 7-0, then data[1] holds apps_3v3 bits 5-0 and apps_5v bits 9-8.
      */
-    constexpr can_frame fromCanFrame() const
+    constexpr can_frame toCanFrame() const
     {
         return can_frame{
             TELEMETRY_PEDAL_MSG, // can_id
             8,                   // can_dlc
+            static_cast<__u8>(apps_5v & 0xFF),
+            static_cast<__u8>(((apps_5v >> 8) & 0x03) | ((apps_3v3 & 0x3F) << 2)),
+            static_cast<__u8>(((apps_3v3 >> 6) & 0x0F) | ((brake & 0x0F) << 4)),
+            static_cast<__u8>(((brake >> 4) & 0x3F) | ((hall_sensor & 0x03) << 6)),
+            static_cast<__u8>((hall_sensor >> 2) & 0xFF),
             status.byte,
             faults.byte,
-            static_cast<__u8>(brake >> 2),
-            static_cast<__u8>(((brake & 0x03) << 6) | (apps_5v >> 4)),
-            static_cast<__u8>(((apps_5v & 0x0F) << 4) | (apps_3v3 >> 6)),
-            static_cast<__u8>(((apps_3v3 & 0x3F) << 2) | (hall_sensor >> 8)),
-            static_cast<__u8>(hall_sensor & 0xFF),
             0x00};
+    }
+
+    /**
+     * @brief Unpack a 0x700 frame into this struct. Exact inverse of toCanFrame().
+     * @param f Received frame.
+     */
+    constexpr void fromCanFrame(const can_frame &f)
+    {
+        status.byte = f.data[5];
+        faults.byte = f.data[6];
+        // apps_5v bits 7-0 are all of data[0]. Its bits 9-8 are the low 2 bits of
+        // data[1], so mask them with 0x03 and shift them up 8. Then join with |.
+        apps_5v = static_cast<uint16_t>(f.data[0] | ((f.data[1] & 0x03) << 8));
+        // PROJECT TODO (Task 9): apps_3v3, brake and hall_sensor, the same way. For each one,
+        // find its bits in the diagram on toCanFrame(), cut them out with & (mask) and
+        // >> (shift down), move them to the right place with <<, and join with |.
+        // Example mask: data[2] & 0x0F keeps the low 4 bits of data[2].
     }
 };
 
@@ -126,22 +144,35 @@ struct TelemetryFrameMotor
     uint16_t motor_warn;  /**< Motor error/warning byte */
 
     /**
-     * @brief Pack into a 0x701 frame (layout v2).
-     * @details All big-endian: [rpm 2][torque 2][warn 2][error 2].
+     * @brief Pack into a 0x701 frame.
+     * @details All little-endian (low byte first): [torque 2][rpm 2][error 2][warn 2].
      */
-    constexpr can_frame fromCanFrame() const
+    constexpr can_frame toCanFrame() const
     {
         return can_frame{
             TELEMETRY_MOTOR_MSG, // can_id
             8,                   // can_dlc
-            static_cast<__u8>(motor_rpm >> 8),
-            static_cast<__u8>(motor_rpm & 0xFF),
-            static_cast<__u8>(torque_val >> 8),
             static_cast<__u8>(torque_val & 0xFF),
-            static_cast<__u8>(motor_warn >> 8),
-            static_cast<__u8>(motor_warn & 0xFF),
+            static_cast<__u8>(torque_val >> 8),
+            static_cast<__u8>(motor_rpm & 0xFF),
+            static_cast<__u8>(motor_rpm >> 8),
+            static_cast<__u8>(motor_error & 0xFF),
             static_cast<__u8>(motor_error >> 8),
-            static_cast<__u8>(motor_error & 0xFF)};
+            static_cast<__u8>(motor_warn & 0xFF),
+            static_cast<__u8>(motor_warn >> 8)};
+    }
+
+    /**
+     * @brief Unpack a 0x701 frame into this struct. Exact inverse of toCanFrame().
+     * @param f Received frame.
+     */
+    constexpr void fromCanFrame(const can_frame &f)
+    {
+        // Little-endian means the low byte comes first. motor_rpm is data[2] (low byte) and
+        // data[3] (high byte): shift the high byte up 8 and join the low byte with |.
+        motor_rpm = static_cast<uint16_t>(f.data[2] | (f.data[3] << 8));
+        // PROJECT TODO (Task 8): torque_val, motor_warn and motor_error, the same way.
+        // Their byte positions are in the comment on toCanFrame().
     }
 };
 
@@ -153,7 +184,8 @@ struct TelemetryFrameBms
     uint8_t bms_data[8]; /**< Raw BMS data bytes */
 
     /** @brief Pack into a 0x710 frame. */
-    constexpr can_frame fromCanFrame() const {
+    constexpr can_frame toCanFrame() const
+    {
         return can_frame{
             TELEMETRY_BMS_MSG, // can_id
             8,                 // can_dlc
@@ -165,43 +197,8 @@ struct TelemetryFrameBms
             bms_data[5],
             bms_data[6],
             bms_data[7]};
-    }};
-
-/**
- * @brief Unpack a 0x700 frame. Exact inverse of TelemetryFramePedal::fromCanFrame().
- * @param f Received frame.
- * @return Decoded pedal telemetry.
- */
-constexpr TelemetryFramePedal unpackPedal(const can_frame &f)
-{
-    TelemetryFramePedal p{};
-    p.status.byte = f.data[0];
-    p.faults.byte = f.data[1];
-    // brake bits 9-2 are all of data[2], so shift them up 2. Its bits 1-0 are the top
-    // 2 bits of data[3], so shift data[3] down 6. Then join the two parts with |.
-    p.brake = static_cast<uint16_t>((f.data[2] << 2) | (f.data[3] >> 6));
-    // PROJECT TODO (Task 9): apps_5v, apps_3v3 and hall_sensor, the same way. For each one,
-    // find its bits in the diagram on fromCanFrame(), cut them out with & (mask) and
-    // >> (shift down), move them to the right place with <<, and join with |.
-    // Example mask: data[3] & 0x3F keeps the low 6 bits of data[3].
-    return p;
-}
-
-/**
- * @brief Unpack a 0x701 frame. Exact inverse of TelemetryFrameMotor::fromCanFrame().
- * @param f Received frame.
- * @return Decoded motor telemetry.
- */
-constexpr TelemetryFrameMotor unpackMotor(const can_frame &f)
-{
-    TelemetryFrameMotor m{};
-    // Big-endian means the high byte comes first. motor_rpm is data[0] (high byte) and
-    // data[1] (low byte): shift the high byte up 8 and join the low byte with |.
-    m.motor_rpm = static_cast<uint16_t>((f.data[0] << 8) | f.data[1]);
-    // PROJECT TODO (Task 8): torque_val, motor_warn and motor_error, the same way.
-    // Their byte positions are in the comment on TelemetryFrameMotor::fromCanFrame().
-    return m;
-}
+    }
+};
 
 /**
  * @brief Represents the state of the car.

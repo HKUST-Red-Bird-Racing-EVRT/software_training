@@ -40,7 +40,7 @@ Some tasks use things we haven't covered in training, so they have a **Backgroun
 
 "Checks pass" means the checks in this repo **and** hidden test cases we run when grading. Passing the checks you can see doesn't guarantee full marks. Write code that's right for every input, not code that only passes the given cases.
 
-***The specs in this project are not the same as the car's.*** Frame layouts, display formats, the log format and the EEPROM layout are all changed. Code copied from the GitHub car firmware does not pass the checks. Work from the comments in these files.
+***The specs in this project are not the same as the car's.*** Display formats, the log format and the EEPROM layout are all changed. Only the VCU frame layouts are the real ones. Code copied from the GitHub car firmware does not pass the checks. Work from the comments in these files.
 
 Create a repo called `rbr-sf-front-dash`, copy this project into it, finish the tasks, then send the link on the [training website](https://rbrevrt.hkust.edu.hk/training). Use what you learnt in *Homework 2*: commit as you go, I ***WILL*** check your commit history :D.
 
@@ -222,43 +222,43 @@ There is no check for this one. Read your code against the layout carefully. (be
 
 ## Part 3: CAN
 ### Task 8: Motor frame (5 marks)
-Finish `unpackMotor()` in `include/DashState.hpp`. `motor_rpm` is done for you as an example.
+Finish `TelemetryFrameMotor::fromCanFrame()` in `include/DashState.hpp`. It is a member function, like `toCanFrame()`: it reads a received frame and sets the struct's own fields. `motor_rpm` is done for you as an example.
 
 #### Background
-The VCU packs each 16-bit value into 2 bytes, big-endian: the high byte first. This is the reverse of the `>> 8` and `& 0xFF` split you saw in Homework 5. To join 2 bytes back into one value, shift the high byte up 8 bits and join the low byte with `|`: `(high << 8) | low`. The byte positions are in the comment on `TelemetryFrameMotor::fromCanFrame()`, just above.
+The VCU packs each 16-bit value into 2 bytes, little-endian: the low byte first. This is the same `& 0xFF` and `>> 8` split you saw in Homework 5. To join 2 bytes back into one value, shift the high byte up 8 bits and join the low byte with `|`: `low | (high << 8)`. The byte positions are in the comment on `TelemetryFrameMotor::toCanFrame()`, just above.
 
 #### What to do
-1. Read the comment on `TelemetryFrameMotor::fromCanFrame()` and write down which 2 bytes hold `torque_val`, `motor_warn` and `motor_error`.
+1. Read the comment on `TelemetryFrameMotor::toCanFrame()` and write down which 2 bytes hold `torque_val`, `motor_warn` and `motor_error`.
 2. For each one, write a line like the `motor_rpm` line, with its 2 bytes.
 
-Check: `CHECK_TASK_8`. It packs test values with `fromCanFrame()` and checks that your function gives them back. Commit with the message `Unpack motor frame`.
+Check: `CHECK_TASK_8`. It packs test values with `toCanFrame()` and checks that your `fromCanFrame()` gives them back. Commit with the message `Unpack motor frame`.
 
 ### Task 9: Pedal frame (10 marks)
-Finish `unpackPedal()` in `include/DashState.hpp`. `status`, `faults` and `brake` are done for you. It's the exact reverse of `TelemetryFramePedal::fromCanFrame()` just above it: four 10-bit fields in one 40-bit big-endian number. Here is where every bit is:
+Finish `TelemetryFramePedal::fromCanFrame()` in `include/DashState.hpp`. `status`, `faults` and `apps_5v` are done for you. It's the exact reverse of `TelemetryFramePedal::toCanFrame()` just above it: four 10-bit fields in one 40-bit little-endian number. Here is where every bit is:
 ```
-data[2]   data[3]   data[4]   data[5]   data[6]
-BBBBBBBB  BB555555  55553333  333333HH  HHHHHHHH
+data[0]   data[1]   data[2]   data[3]   data[4]
+55555555  33333355  BBBB3333  HHBBBBBB  HHHHHHHH
 
-B = brake, 5 = apps_5v, 3 = apps_3v3, H = hall_sensor
-each from its bit 9 (left) down to its bit 0 (right)
+5 = apps_5v, 3 = apps_3v3, B = brake, H = hall_sensor
+in each byte, bit 7 is on the left and bit 0 on the right
 ```
-So `brake` is all 8 bits of `data[2]` (its bits 9 to 2), then the top 2 bits of `data[3]` (its bits 1 and 0). The given line does exactly that: `(data[2] << 2) | (data[3] >> 6)`.
+Little-endian means the lowest bits come first. So `apps_5v` is all 8 bits of `data[0]` (its bits 7 to 0), then the low 2 bits of `data[1]` (its bits 9 and 8). The given line does exactly that: `data[0] | ((data[1] & 0x03) << 8)`.
 
 #### Background
-- `&` with a mask keeps only some bits: `data[3] & 0x3F` keeps the low 6 bits (`0x3F` is `0b00111111`).
-- `>> n` moves bits down by `n`, dropping the lowest `n`. `data[3] >> 6` keeps only the top 2 bits.
+- `&` with a mask keeps only some bits: `data[2] & 0x0F` keeps the low 4 bits (`0x0F` is `0b00001111`).
+- `>> n` moves bits down by `n`, dropping the lowest `n`. `data[1] >> 2` keeps only the top 6 bits.
 - `<< n` moves bits up by `n`, to make room for the bits that go below.
 - `|` joins two parts that don't overlap.
-- `unpackPedal()` is `constexpr`, so the compiler can run it during the build (that's how `Checks.hpp` tests it). Inside it, use only arithmetic: no `Serial`, no `millis()`.
+- `fromCanFrame()` is `constexpr`, so the compiler can run it during the build (that's how `Checks.hpp` tests it). Inside it, use only arithmetic: no `Serial`, no `millis()`.
 
 #### What to do
-For `apps_5v`, `apps_3v3` and `hall_sensor`:
+For `apps_3v3`, `brake` and `hall_sensor`:
 1. Find its 10 bits in the diagram. They are split over 2 bytes.
-2. From the first byte, keep its bits with a mask, and shift them up so they become the top part of the field.
-3. From the second byte, shift its bits down to the bottom.
+2. From the first byte, shift its bits down so they become the bottom part of the field.
+3. From the second byte, keep its bits with a mask, and shift them up to sit above the first part.
 4. Join the two parts with `|`.
 
-For example, `apps_5v` is the low 6 bits of `data[3]` (they become its bits 9 to 4), then the top 4 bits of `data[4]` (its bits 3 to 0).
+For example, `apps_3v3` is the top 6 bits of `data[1]` (they become its bits 5 to 0), then the low 4 bits of `data[2]` (its bits 9 to 6).
 
 Check: `CHECK_TASK_9`. Commit with the message `Unpack pedal frame`.
 

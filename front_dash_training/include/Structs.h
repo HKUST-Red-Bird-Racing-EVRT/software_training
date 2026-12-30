@@ -2,8 +2,8 @@
  * @file Structs.h
  * @author ChiHo (nganchihon@gmail.com)
  * @brief Radio frame, telemetry placeholders and BMS state.
- * @version 1.0
- * @date 2026-10-27
+ * @version 1.1
+ * @date 2026-11-26
  *
  * @copyright Copyright (c) 2026 Red Bird Racing
  *
