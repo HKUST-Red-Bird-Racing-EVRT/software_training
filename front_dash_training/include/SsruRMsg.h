@@ -1,3 +1,13 @@
+/**
+ * @file SsruRMsg.h
+ * @author ChiHo (nganchihon@gmail.com),
+ *         Planeson (carson.cpk@proton.me)
+ * @brief Rear SSRU CAN message structures.
+ * @version 1.0.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ */
 #ifndef SSRU_R_MSG_H
 #define SSRU_R_MSG_H
 
@@ -11,7 +21,7 @@ typedef struct{
     uint8_t imu1_a_z;
     uint8_t imu1_g_x;
 
-} ssru_r_750_t;
+} SsruR750;
 
 typedef struct{
     uint8_t imu1_g_y;
@@ -19,17 +29,17 @@ typedef struct{
     uint8_t pump_status;
     uint8_t pump_mode;
 
-} ssru_r_751_t;
+} SsruR751;
 
 typedef struct{
     uint16_t braketemp1_in;
     uint16_t braketemp2_in;
     uint16_t padding;
     uint16_t pump_ntc_50k_in;
-} ssru_r_752_t;
+} SsruR752;
 
 typedef struct{
     uint16_t flow_in;
-} ssru_r_753_t;
+} SsruR753;
 
 #endif

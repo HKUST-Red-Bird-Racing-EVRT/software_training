@@ -1,10 +1,12 @@
 /**
  * @file Page.tpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Telemetry declarations, BMS byte layout and formatting helpers shared by the pages.
- * @version 1.1
- * @date 2026-09-30
  * @see Page.hpp
+ * @version 1.1.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]
@@ -22,12 +24,12 @@
  */
 #include "namespace.h"
 #include <Arduino.h>
-#include "Dash_I2C.hpp"
+#include "LcdI2c.hpp"
 #include <mcp2515.h>
 #include "DashState.hpp"
 #include "Structs.h"
 
-extern LiquidCrystal_I2C lcd; ///< Defined in main.cpp
+extern LiquidCrystalI2c lcd; ///< Defined in main.cpp
 
 // PROJECT TODO (Tasks 2, 3, 5): fill in the blanks. There are 6, one per function.
 // Replace each BLANK with a value and BLANK_TYPE with a type. The line next to each
@@ -40,14 +42,14 @@ extern int16_t torque_val, motor_rpm;
 extern uint16_t motor_warn, motor_error; ///< Latched while driving, cleared by the encoder button
 extern uint32_t odometer_integral;       ///< Sum of RPM per LCD tick
 
-/** @brief Telemetry sources with a timeout, index into lastRxMs. */
+/** @brief Telemetry sources with a timeout, index into last_rx_ms. */
 enum class Src : uint8_t
 {
 	Pedal, /**< 0x700 */
 	Motor, /**< 0x701 */
 	Bms    /**< 0x710 */
 };
-extern uint32_t lastRxMs[3];
+extern uint32_t last_rx_ms[3];
 constexpr uint16_t STALE_MS_VCU = 500;  ///< Timeout for 0x700/0x701 (sent every 100 ms)
 constexpr uint16_t STALE_MS_BMS = 2500; ///< Timeout for 0x710 (sent every 1000 ms)
 
@@ -67,7 +69,7 @@ constexpr bool isStale(uint32_t now, uint32_t last, uint16_t timeout)
 /** @return true if `s` has not sent a frame within its timeout. */
 inline bool stale(Src s)
 {
-	return isStale(millis(), lastRxMs[static_cast<uint8_t>(s)], STALE_MS[static_cast<uint8_t>(s)]);
+	return isStale(millis(), last_rx_ms[static_cast<uint8_t>(s)], STALE_MS[static_cast<uint8_t>(s)]);
 }
 constexpr uint8_t ODO_NUM_DIGITS = 6;
 constexpr uint8_t ODO_DECIMAL_PLACES = rpm_calc::NUM_DECIMAL_PLACE;
@@ -96,7 +98,7 @@ namespace
 	constexpr void formatHexByte(uint8_t value, char *dest)
 	{
 		// PROJECT TODO (Task 2)
-		dest[0] = hexNibble((value >> 4) & 0x0F); // high nibble
+		dest[0] = hexNibble((value >> 4) & 0x0F); // high nibble: shift right 4, then mask to get what?
 		dest[1] = hexNibble(value & BLANK);        // low nibble: same mask, no shift
 		dest[2] = '\0';
 	}
@@ -154,10 +156,10 @@ namespace
 			lcd.printQueued(F("INIT "));
 			break;
 		case CarStatus::Startin:
-			lcd.printQueued(F("STRT "));
+			lcd.printQueued(F("START"));
 			break;
 		case CarStatus::Bussin:
-			lcd.printQueued(F("BUS  "));
+			lcd.printQueued(F("BUZZ"));
 			break;
 		case CarStatus::Drive:
 			lcd.printQueued(F("DRIVE"));
@@ -207,7 +209,7 @@ constexpr uint16_t MAX_PACK_CURRENT_DECIAMP = 4000; ///< Full-scale current for 
  * @param col Column.
  * @param row Row.
  */
-void updatethrottle(uint8_t col, uint8_t row){
+void updateThrottle(uint8_t col, uint8_t row){
 	lcd.setCursorQueued(col, row);
 	uint16_t raw = car.pedal.apps_5v; // TODO: confirm APPS channel
 	uint8_t pct = throttlePercent(raw);

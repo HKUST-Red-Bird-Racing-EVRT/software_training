@@ -1,12 +1,12 @@
 /**
  * @file Radio.cpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Radio implementation.
  * @version 1.0
  * @date 2026-07-24
- *
- * @copyright Copyright (c) 2026
  * @see Radio.hpp
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]

@@ -1,12 +1,15 @@
 /**
  * @file SD.hpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Raw CAN frame logger to the SD card.
  * @details Each boot opens a new LOGnnn.BIN. A record is 15 bytes, little-endian:
  * [millis u32][id u16][dlc u8][data 8]. id = 11-bit CAN id | (bus << 12), bus 0 = VCU,
  * 1 = SSRU, 2 = CAN2. Decode with tools/decode_log.py.
- * @version 1.0
- * @date 2026-10-27
+ * @version 1.0.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ *
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]
@@ -79,13 +82,13 @@ public:
      * @brief Update the power-fail state. Call every loop.
      * @details On power loss both buffers are written and flushed once, then logging
      * pauses until power returns.
-     * @param powerOk Power-fail input level.
+     * @param power_ok Power-fail input level.
      */
-    void setPowerOk(bool powerOk)
+    void setPowerOk(bool power_ok)
     {
-        if (!powerOk && !paused)
+        if (!power_ok && !paused)
             flushAll();
-        paused = !powerOk;
+        paused = !power_ok;
     }
 
     /**
@@ -118,7 +121,7 @@ public:
         // 1. If !ok or paused, return.
         // 2. If pending, write the waiting buffer to the card: writeBuf(active ^ 1);
         //    (active ^ 1 is the buffer log() is NOT filling.)
-        // 3. If at least FLUSH_INTERVAL_MS has passed since lastFlush, call flushAll().
+        // 3. If at least FLUSH_INTERVAL_MS has passed since last_flush, call flushAll().
     }
 
     bool ok = false;      ///< File open and no write error
@@ -145,7 +148,7 @@ private:
         if (pending)
             writeBuf(active ^ 1);
         writeBuf(active);
-        lastFlush = millis();
+        last_flush = millis();
         if (ok)
             file.flush();
     }
@@ -155,7 +158,7 @@ private:
     uint8_t active = 0;             ///< Buffer log() writes into
     bool pending = false;           ///< buf[active ^ 1] is full, waiting for service()
     File file;                      ///< Open log file
-    uint32_t lastFlush = 0;         ///< millis() of the last flush
+    uint32_t last_flush = 0;         ///< millis() of the last flush
 };
 
 #endif // SD_HPP

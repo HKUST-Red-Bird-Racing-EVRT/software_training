@@ -1,16 +1,17 @@
 /**
- * @file Dash_I2C.hpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @file LcdI2c.hpp
+ * @author ChiHo (nganchihon@gmail.com),
+ *         Planeson (carson.cpk@proton.me)
  * @brief HD44780 LCD driver over a PCF8574 I2C expander, built on I2C.hpp.
  * @details Replaces LiquidCrystal_I2C for the subset of the API this project uses.
- * @version 1.0
- * @date 2026-07-24
+ * @version 1.0.1
+ * @date 2026-12-30
  *
- * @copyright Copyright (c) 2026
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 
-#ifndef DASH_I2C_HPP
-#define DASH_I2C_HPP
+#ifndef LCD_I2C_HPP
+#define LCD_I2C_HPP
 
 #include <stdint.h>
 #include <stddef.h>
@@ -18,13 +19,13 @@
 
 class __FlashStringHelper;
 
-constexpr uint16_t DASH_I2C_BITRATE_KBPS = 100;      ///< I2C bus speed
-constexpr uint8_t DASH_I2C_PRIORITY_SIZE = 8;        ///< I2C queue length, power of 2. One entry per LCD byte.
-constexpr uint8_t DASH_I2C_RECURRING_SIZE = 2;
-constexpr uint8_t DASH_I2C_WATCHDOG_MAX_COUNT = 16;  ///< pump() calls without activity before bus recovery
+constexpr uint16_t LCD_I2C_BITRATE_KBPS = 100;      ///< I2C bus speed
+constexpr uint8_t LCD_I2C_PRIORITY_SIZE = 8;        ///< I2C queue length, power of 2. One entry per LCD byte.
+constexpr uint8_t LCD_I2C_RECURRING_SIZE = 2;
+constexpr uint8_t LCD_I2C_WATCHDOG_MAX_COUNT = 16;  ///< pump() calls without activity before bus recovery
 
-using DashI2CDriver = I2C<DASH_I2C_BITRATE_KBPS, DASH_I2C_PRIORITY_SIZE, DASH_I2C_WATCHDOG_MAX_COUNT>;
-extern DashI2CDriver i2c;
+using LcdI2cDriver = I2C<LCD_I2C_BITRATE_KBPS, LCD_I2C_PRIORITY_SIZE, LCD_I2C_WATCHDOG_MAX_COUNT>;
+extern LcdI2cDriver i2c;
 
 #define LCD_CLEARDISPLAY 0x01
 #define LCD_RETURNHOME 0x02
@@ -55,7 +56,7 @@ extern DashI2CDriver i2c;
  * @details Blocking calls wait until the byte is on the bus. *Queued calls push to
  * the I2C queue and wait only when it is full.
  */
-class DashLcd
+class Lcd
 {
 public:
     /**
@@ -63,8 +64,8 @@ public:
      * @param lcd_cols Number of columns.
      * @param lcd_rows Number of rows.
      */
-    DashLcd(uint8_t lcd_addr, uint8_t lcd_cols, uint8_t lcd_rows)
-        : addr(lcd_addr), cols(lcd_cols), rows(lcd_rows), backlightval(LCD_NOBACKLIGHT)
+    Lcd(uint8_t lcd_addr, uint8_t lcd_cols, uint8_t lcd_rows)
+        : addr(lcd_addr), cols(lcd_cols), rows(lcd_rows), backlight_val(LCD_NOBACKLIGHT)
     {
     }
 
@@ -112,14 +113,14 @@ public:
     /** @brief Start a dry run: *Queued calls only update a CRC, nothing is sent. */
     void beginDryRun()
     {
-        dryRun = true;
-        dryCrc = 0xFFFF;
+        dry_run = true;
+        dry_crc = 0xFFFF;
     }
     /** @brief End the dry run. @return CRC of everything queued since beginDryRun(). */
     uint16_t endDryRun()
     {
-        dryRun = false;
-        return dryCrc;
+        dry_run = false;
+        return dry_crc;
     }
 
 private:
@@ -134,22 +135,22 @@ private:
     uint8_t addr;
     uint8_t cols;
     uint8_t rows;
-    uint8_t displayfunction = 0;
-    uint8_t displaycontrol = 0;
-    uint8_t displaymode = 0;
-    uint8_t numlines = 0;
-    uint8_t backlightval;
+    uint8_t display_function = 0;
+    uint8_t display_control = 0;
+    uint8_t display_mode = 0;
+    uint8_t num_lines = 0;
+    uint8_t backlight_val;
 
-    uint8_t blockingTxBuffer[4] = {};                       ///< Data for the blocking transaction
-    uint8_t queuedTxBuffer[DASH_I2C_PRIORITY_SIZE][4] = {}; ///< One slot per queued transaction
-    uint8_t queuedTxIndex = 0;
-    bool dryRun = false;
-    uint16_t dryCrc = 0;
-    static constexpr uint8_t QUEUED_TX_MASK = DASH_I2C_PRIORITY_SIZE - 1;
+    uint8_t blocking_tx_buffer[4] = {};                       ///< Data for the blocking transaction
+    uint8_t queued_tx_buffer[LCD_I2C_PRIORITY_SIZE][4] = {}; ///< One slot per queued transaction
+    uint8_t queued_tx_index = 0;
+    bool dry_run = false;
+    uint16_t dry_crc = 0;
+    static constexpr uint8_t QUEUED_TX_MASK = LCD_I2C_PRIORITY_SIZE - 1;
 };
 
-using LiquidCrystal_I2C = DashLcd;
+using LiquidCrystalI2c = Lcd;
 
-#include "Dash_I2C.tpp"
+#include "LcdI2c.tpp"
 
-#endif // DASH_I2C_HPP
+#endif // LCD_I2C_HPP

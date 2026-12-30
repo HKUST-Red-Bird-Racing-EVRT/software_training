@@ -1,18 +1,16 @@
 # Project: Front dash firmware
 ## Introduction
-In this project you work on real car firmware: the front dash of the gen6 car. It's an ATmega328PA with 3 MCP2515 CAN controllers, a 2004 (20 char x 4 lines) LCD, an SD card logger, a rotary encoder and an HC-12 radio. (PlatformIO calls the chip `ATmega328P`. The P and PA are pin-compatible.) Parts of the firmware are cut out and marked `PROJECT TODO (Task N)`. Your task is to complete them.
+In this project you work on real car firmware: the front dash of the gen6 car. It's an ATmega328PA with 3 MCP2515 CAN controllers, a 2004 (*20* char x *04* lines) LCD, an SD card logger, a rotary encoder and an HC-12 radio. (PlatformIO calls the chip `ATmega328P`. The P and PA are pin-compatible.) Parts of the firmware are cut out and marked `PROJECT TODO (Task N)`. Your task is to complete them.
 
 This project has 5 parts.
-- Part 1: Warm-up: the pin map, number formatting, a log decoder.
-  - Deadline 2026-12-20 23:59
-- Part 2: Embedded basics: timeouts, the encoder (advanced), an LCD page.
-  - Deadline 2026-12-27 23:59
-- Part 3: CAN: unpacking the VCU frames.
-  - Deadline 2026-12-27 23:59
-- Part 4: Reliability: saving the odometer, logging to the SD card (advanced).
-  - Deadline 2027-01-03 23:59
-- Part 5: Design: radio telemetry.
-  - Deadline 2027-01-03 23:59
+
+| Part | Description | Tasks | Deadline |
+|---:|---|:---:|---|
+| 1 | Warm-up: the pin map, number formatting, a log decoder. | 1-4 | 2027-01-10 23:59 HKT |
+| 2 | Embedded basics: timeouts, the encoder (advanced), an LCD page | 5-7 | 2027-01-17 23:59 HKT |
+| 3 | CAN: unpacking the VCU frames. | 8, 9 | 2027-01-17 23:59 HKT |
+| 4 | Reliability: saving the odometer, logging to the SD card (advanced). | 10, 11 | 2027-01-24 23:59 HKT |
+| 5 | Design: radio telemetry. | 12 | 2027-01-31 23:59 HKT |
 
 **Required:** Tasks 1 – 5, 7 – 10, and 12.  
 **Advanced (optional):** Tasks 6 and 11. 
@@ -22,41 +20,41 @@ Some tasks use things we haven't covered in training, so they have a **Backgroun
 ### Marks
 100 marks for the required work, plus up to 10 bonus for the advanced tasks.
 
-| Part | Task | Marks | How it's marked |
-|---|---|---|---|
-| 1 | Task 1 Pin map | 8 | Every pin right, written as names. A bare number is 0 for that line |
-| 1 | Task 2 Formatting | 4 | Checks pass (3), `answers.md` explanation (1) |
-| 1 | Task 3 Throttle | 4 | Checks pass (3), `answers.md` explanation (1) |
-| 1 | Task 4 Log decoder | 10 | Self-check passes (6), handles partial and corrupt records by its own logic (4) |
-| 2 | Task 5 Stale data | 6 | Checks pass (2), `answers.md` explanation with the hint numbers (4) |
-| 2 | Task 7 Status page | 12 | Positions (3), padding (3), priority order (2), `N/A` when stale (2), no state changed in `update()` (2) |
-| 3 | Task 8 Motor frame | 5 | Checks pass |
-| 3 | Task 9 Pedal frame | 10 | Checks pass (8), readable: masks and shifts (2) |
-| 4 | Task 10 Odometer | 11 | `newestSlot` checks pass (4), `loadOdometer` (4), `saveOdometer` (3) |
-| 5 | Task 12 Radio | 15 | Design table, shown to me before the code (5), firmware and timing (5), ground station (5) |
-| | Questions | 10 | 2 per answer: says what *and* why, tied to the code |
-| | Process | 5 | One commit per task with the given messages, Trainee blocks filled in |
-| | **Total** | **100** | |
-| 2 | Task 6 Encoder (advanced) | +5 | Checks pass |
-| 4 | Task 11 SD logger (advanced) | +5 | Read against the steps |
+| Part | Task | Description | Marks | How it's marked |
+|---|---|---|---|---|
+| 1 | 1 | Pin map | 8 | Every pin right, written as names. A bare number is marked 0 for that line |
+| 1 | 2 | Formatting | 4 | Checks pass (3), `answers.md` explanation (1) |
+| 1 | 3 | Throttle | 4 | Checks pass (3), `answers.md` explanation (1) |
+| 1 | 4 | Log decoder | 10 | Self-check passes (6), handles partial and corrupt records by its own logic (4) |
+| 2 | 5 | Stale data | 6 | Checks pass (2), `answers.md` explanation with the hint numbers (4) |
+| 2 | 7 | Status page | 12 | Positions (3), padding (3), priority order (2), `N/A` when stale (2), no state changed in `update()` (2) |
+| 3 | 8 | Motor frame | 5 | Checks pass |
+| 3 | 9 | Pedal frame | 10 | Checks pass (8), readable: masks and shifts (2) |
+| 4 | 10 | Odometer | 11 | `newestSlot` checks pass (4), `loadOdometer` (4), `saveOdometer` (3) |
+| 5 | 12 | Radio | 15 | Design table, shown to me before the code (5), firmware and timing (5), ground station (5) |
+| | | Questions | 10 | 2 per answer: says what *and* why, tied to the code |
+| | | Process | 5 | One commit per task with the given messages, Trainee blocks filled in |
+| | | **Total** | **100** | |
+| 2 | 6 | Encoder (advanced) | +5 | Checks pass |
+| 4 | 11 | SD logger (advanced) | +5 | Read against the steps |
 
 "Checks pass" means the checks in this repo **and** hidden test cases we run when grading. Passing the checks you can see doesn't guarantee full marks. Write code that's right for every input, not code that only passes the given cases.
 
-***The specs in this project are not the same as the car's.*** Frame layouts, display formats, the log format and the EEPROM layout are all changed. Code copied from the race firmware does not pass the checks. Work from the comments in these files.
+***The specs in this project are not the same as the car's.*** Frame layouts, display formats, the log format and the EEPROM layout are all changed. Code copied from the GitHub car firmware does not pass the checks. Work from the comments in these files.
 
-Create a repo called `rbr-sf-front-dash`, copy this project into it, finish the tasks, then send the link on the [training website](https://rbrevrt.hkust.edu.hk/training). Use what you learnt in Homework 2: commit as you go, I ***WILL*** check your commit history :D.
+Create a repo called `rbr-sf-front-dash`, copy this project into it, finish the tasks, then send the link on the [training website](https://rbrevrt.hkust.edu.hk/training). Use what you learnt in *Homework 2*: commit as you go, I ***WILL*** check your commit history :D.
 
-> **Note:** your git commit history may be checked. Commit after each task with the message given, so the history shows how your work progressed. One big commit at the end, or a history that doesn't match your work, will be questioned or have mark penalties. (this is also an exercise for you to get used to using Git/GitHub in general)
+> **Note:** your git commit history may be checked. Commit after each task with the message given, so the history shows how your work progressed. One big commit at the end, or a history that doesn't match your work, will be questioned or have mark penalties. You can have additional commits if you additional edits, e.g. you found mistakes in past code. Make sure your message is clear, e.g. `Fix: wrong pin number`. This is also an exercise for you to get used to using Git/GitHub in general.
 
 Your repo should look like this when you are done:
 ```
 rbr-sf-front-dash/
-├── platformio.ini
-├── answers.md          <- your written answers (template given, fill it in)
+├── tools/              <- decode_log.py, ground_station.py, check_pinmap.py
 ├── include/            <- pinMap.h, DashState.hpp, Checks.hpp, ...
-├── lib/                <- Pages/, SD_buffer/, Radio/, I2C/, Dash_I2C/
+├── lib/                <- Pages/, SdBuffer/, Radio/, I2C/, LcdI2c/
 ├── src/main.cpp
-└── tools/              <- decode_log.py, ground_station.py, check_pinmap.py
+├── answers.md          <- your written answers (template given, fill it in)
+└── platformio.ini
 ```
 
 ### Files you edit
@@ -64,13 +62,13 @@ Only edit the files with a `PROJECT TODO` in them, plus `answers.md`. You can fi
 ```
 grep -rn "PROJECT TODO" include lib src tools
 ```
-Do **not** touch `lib/I2C/` and `lib/Dash_I2C/`. They are the LCD driver and they work. You only use them through `lcd.setCursorQueued()`, `lcd.printQueued()` and `lcd.writeQueued()`. IF YOU CHANGED THEM ALL YOUR ANSWERS WILL BE WRONG
+Do **not** touch `lib/I2C/` and `lib/LcdI2c/`. They are the LCD drivers and they work. You only use them through `lcd.setCursorQueued()`, `lcd.printQueued()` and `lcd.writeQueued()`. IF YOU CHANGED THEM ALL YOUR ANSWERS WILL BE WRONG
 
-Fill in the `Trainee Information` block at the top of every file you edit. `include/Checks.hpp` is the exception: you only change its `0`s to `1`s, so it needs no block.
+Fill in the `Trainee Information` block at the top of every file you edit.
 
 ## Checking your work
 ### Build
-Open the project in VSCode with PlatformIO, like in Homework 4.2, and press `Build`(the tick button). The build **fails until Task 1 is done**, because the pins are missing. Until then you get errors like these, and they all mean "a pin in `pinMap.h` is still empty":
+Open the project in VSCode with PlatformIO, like in *Homework 4.2*, and press `Build`(the tick button). The build **fails until Task 1 is done**, because the pins are missing. Until then you get errors like these, and they all mean "a pin in `pinMap.h` is still empty":
 ```
 error: expected primary-expression before ',' token
 error: no matching function for call to 'SdLogger::begin()'
@@ -83,7 +81,7 @@ These warnings are already there before you change anything. Ignore them:
 - `unused parameter` in `Page.tpp`: part of Task 5, it goes away when you finish that task.
 
 ### Compile-time checks
-`include/Checks.hpp` has tests for tasks 2, 3, 5, 6, 8, 9 and 10. When you think a task is done, change its line from `0` to `1`:
+`include/Checks.hpp` has tests for tasks 2, 3, 5, 6, 8, 9 and 10. When you finish a task, change its line from `0` to `1`:
 ```cpp
 #define CHECK_TASK_2 1
 ```
@@ -100,7 +98,7 @@ Tasks 1, 4 and 12 have Python scripts. Run them with `python3 tools/check_pinmap
 You don't need a PCB to finish this project. The `(bench)` steps are optional, for when the actual pcb is available for testing.
 
 ## Before you start
-Read these files in this order. Every task assumes you know them. Each has one thing to find out.
+Read these files in this order. Every task assumes you know them. Each file has something to find out.
 1. `src/main.cpp`: only `setup()` and `loop()`. Find out: what happens every `loop()`, and what happens every LCD tick?
 2. `lib/Pages/Page.hpp`: the page interface. Find out: why `update()` must not change any variables (read the warning on it).
 3. `lib/Pages/VCUPage.tpp`: a finished page. Find out: how a page moves the cursor, prints a field, and shows `N/A` when the data is old. Task 7 works the same way.
@@ -108,9 +106,9 @@ Read these files in this order. Every task assumes you know them. Each has one t
 
 ## Part 1
 ### Task 1: Pin map (8 marks)
-`include/pinMap.h` is the dash's `board.h`, like in Homework 4.2. Every pin is already listed as an empty `#define`. Read the schematic below: each net label (e.g. `CAN1_CS`) sits next to the ATmega328PA port pin it is wired to. Fill in the value of each `#define`. `CAN0_CS` is done for you as an example:
+`include/pinMap.h` is the dash's `board.h`, like in *Homework 4.2*. Every pin is already listed as an empty `#define`. Read the schematic below: each net label (e.g. `CAN1_CS`) sits next to the ATmega328PA port pin it is wired to. Fill in the value of each `#define`. `CAN0_CS` is done for you as an example:
 ```cpp
-#define CAN0_CS        PIN_PD5 // example follow this format of using PIN_PXY or marks would be deducted
+#define CAN0_CS        PIN_PD5 // example; follow this format of using PIN_PXY, or no marks will be awarded
 ```
 
 ![front dash schematic, ATmega328PA pins](pinmap.png)
@@ -134,8 +132,8 @@ For this task, fill in the blanks in `hexNibble`, `formatHexByte`, `formatSigned
 #### Background
 - A `char` is just a number. `'0'` is 48, `'1'` is 49, … `'9'` is 57, so `'0' + 7` is `'7'`. Letters work the same way: `'A' + 2` is `'C'`.
 - A byte is 8 bits, a nibble is 4 bits, so one byte has two nibbles. A byte is usually represented in hex in the format of `0xAB`, where the `0x` signifies a hexadecimal notation (base 16), the `AB` being the data, (10) of (16^1) + (11) of (16^0) = 160+11 = 171 (base 10)
-- "High" means most siginficant bits (i.e. largest power(s)), "low" means least signficant bits; in the 16-bit value `0x12AB`, `12` is the high byte, while `AB` is the low byte; in the byte `0x3C`, `3` is the high nibble, `C` is the low nibble.
-- Note how a nibble contains 1 hex digit, and a hex contains 2 hex digits.
+- "High" means most siginficant bits (i.e. largest power(s)), "low" means least signficant bits; in the 16-bit (2-byte, or 2B) value `0x12AB`, `12` is the high byte, while `AB` is the low byte; in the byte `0x3C`, `3` is the high nibble, `C` is the low nibble.
+- Note how a nibble can be represented by 1 hex digit, and a byte can be represented by 2 hex digits. Programmers sometimes call a byte as a "hex", but note that a hex has 2 hex digits.
 - A note on notations:
   - `0b` is base 2 (bin);
   - `0o` is base 8 (oct) in newer languages;
@@ -148,7 +146,7 @@ For this task, fill in the blanks in `hexNibble`, `formatHexByte`, `formatSigned
 
 We don't use `sprintf` on the dash. It costs about 1.5 KB of flash, and its output width changes with the value. On an LCD, a field that gets shorter leaves old characters behind.
 
-The temperature clamps to ±99 because the BMS sends an `int8_t`. Without the clamp, -128 °C prints as garbage. A wrong number on a dash is worse than a pinned one. The rules-permitted temperature is between 0-60 degrees, so anything outside that range is not expected. Wasting screen space (using 4 instead of 3 chars) or development to accommodate for things that can't happen, what we call "don't care conditions", is a common pitfall in embedded engineering.
+The temperature clamps to ±99 because the BMS sends an `int8_t`. Without the clamp, -128 °C prints as garbage. A wrong number on a dash is worse than a pinned one. The rules-permitted temperature is between 0-60 degrees, so anything outside that range is not expected. Wasting screen space (using 4 instead of 3 chars) or development time / resources to accommodate for things that can't happen, what we call "don't care conditions", is a common pitfall in embedded engineering.
 
 Check: `CHECK_TASK_2`. In `answers.md`, explain why `hexNibble` uses `'A' + n - 10`. Commit with the message `Formatting helpers`.
 
@@ -161,7 +159,7 @@ On the AVR, `int` is only 16 bits, so it holds up to 32 767. C++ does arithmetic
 Check: `CHECK_TASK_3`. In `answers.md`, explain why `uint16_t` gives a wrong answer here. Commit with the message `Throttle percentage`.
 
 ### Task 4: Log decoder (10 marks)
-The dash logs every CAN frame to the SD card as binary records. Implement `decode()` in `tools/decode_log.py`. The steps are in the comment inside it.
+The dash logs every CAN frame to the SD card as binary records. Implement `decodeLog()` in `tools/decode_log.py`. The steps are in the comment inside it.
 
 #### Background
 This is Python, not C++. You only need a few pieces:
@@ -173,7 +171,7 @@ This is Python, not C++. You only need a few pieces:
 - `yield value` inside a function hands out one value at a time, like a `return` that keeps going. If you prefer, build a list with `.append()` and `return` it. Both pass the check.
 - `raise ValueError("message")` stops with an error.
 
-The record layout is also written at the top of `lib/SD_buffer/SD.hpp`.
+The record layout is also written at the top of `lib/SdBuffer/SD.hpp`.
 
 Check: `python3 tools/decode_log.py` prints `self-check ok`. Commit with the message `Log decoder`.
 
@@ -181,9 +179,12 @@ Check: `python3 tools/decode_log.py` prints `self-check ok`. Commit with the mes
 ### Task 5: Stale data (6 marks)
 Fill in the blank in `isStale()`. The compiler warns you which parameter is unused. The pages use it through `stale()` to show `--` when a CAN source goes quiet.
 
+*Refresher of manual 6.2:*  
 `millis()` wraps back to 0 after 49.7 days. The subtraction is still right across the wrap, but `now > last + timeout` is not. Explain why in `answers.md`. (Hint: try `last = 4 294 967 000`, `now = 100`, `timeout = 500` both ways, remembering that a `uint32_t` wraps at 4 294 967 296.)
 
-Check: `CHECK_TASK_5`. (bench) Unplug the CAN bus: every page shows `--` / `N/A` within 0.5 s, and BMS within 2.5 s. Commit with the message `Stale data timeout`.
+Check: `CHECK_TASK_5`. (bench) Unplug the CAN bus: every page shows `--` / `N/A` within 0.5 s, and BMS within 2.5 s.
+
+Commit with the message `Stale data timeout`.
 
 ### Task 6: Encoder (advanced, optional, +5 bonus)
 Fill in `ENC_STEP[16]` in `src/main.cpp`. The comment above it explains the index and the direction. Draw the 4 states of the 2 pins in a circle first.
@@ -191,7 +192,7 @@ Fill in `ENC_STEP[16]` in `src/main.cpp`. The comment above it explains the inde
 #### Background
 - **Quadrature encoder.** The knob has 2 switches, A and B, a quarter step apart. Turning one way, the pins go `00 → 01 → 11 → 10 → 00` (written as BA). Turning the other way, the same states come in reverse order. One click of the knob is 4 steps (`ENC_STEPS_PER_DETENT`).
 - **Interrupts.** An interrupt is a hardware event that pauses `loop()` wherever it is, runs a short function called an ISR (interrupt service routine), then carries on. ENC_A is on `INT0` and ENC_B on `INT1`. `setup()` sets both to fire on every edge (`EICRA`), and both run the same ISR (`ISR_ALIASOF`). So the ISR runs once for every change on either pin.
-- **`volatile`.** `encSteps` is changed in the ISR and read in `loop()`. `volatile` tells the compiler that the variable can change at any time, so it must read it from memory every time. `loop()` also turns interrupts off (`cli()`) while it reads `encSteps`, and back on (`sei()`) after, so the ISR can't change it halfway through.
+- **`volatile`.** `enc_steps` is changed in the ISR and read in `loop()`. `volatile` tells the compiler that the variable can change at any time, so it must read it from memory every time (i.e. no caching of older values). `loop()` also turns interrupts off (`cli()`) while it reads `enc_steps`, and back on (`sei()`) after, so the ISR can't change it halfway through the critical section.
 - **Lookup table.** Instead of a long chain of `if`s, the ISR builds a number from the previous state and the current state: `(previous << 2) | current`. `<< 2` moves the previous 2 bits up, and `|` puts the current 2 bits below them. For example, previous `01` and current `11` gives `0b0111`, which is 7. `ENC_STEP[7]` then says how far that move went: `+1`, `-1` or `0`. 2 bits of previous and 2 bits of current give 16 possible moves.
 - **`0b0111`** is a binary literal, the same as `7`. The checks in `Checks.hpp` use them so you can read the states directly.
 - **Impossible moves.** No change (e.g. `01 → 01`) is `0`. Both pins changing at once (e.g. `00 → 11`) means a step was missed, so we can't tell the direction. That is also `0`.
@@ -271,7 +272,7 @@ Implement `newestSlot()` and `saveOdometer()`, and fill in the blanks in `loadOd
 - **Slot addresses.** `ODO_EE` points to EEPROM address 0 and is used like an array of `OdoSlot`. `&ODO_EE[i]` is the address of slot `i`, and `sizeof(OdoSlot)` (6 bytes) is the size of one slot. `loadOdometer()` already reads all 3 slots at once into `s[0]` to `s[2]`.
 - **CRC.** A write takes about 3.3 ms per byte, and the power can die in the middle of one, leaving a half-written slot. A CRC is a small number calculated from the data. If any byte changes, the CRC almost certainly won't match anymore. `odoCrc(slot)` calculates it from `value` and `seq`. A slot is valid when `odoCrc(slot) == slot.crc`. Blank EEPROM (all `0xFF`) is never valid.
 - **Picking the newest.** Each save writes `seq + 1`. `seq` is a `uint8_t`, so it wraps from 255 to 0, and then `0` is newer than `255`. A plain `>` gets that wrong. Subtract them as `uint8_t`, then read the result as signed: `static_cast<int8_t>(a - b) > 0` means `a` is newer than `b`. For example, `0 - 255` wraps to `1`, which is positive, so `0` is newer.
-- **Next slot.** The slot after `odoSlot` is `(odoSlot + 1) % ODO_SLOTS`, so it goes 0, 1, 2, 0, 1, …
+- **Next slot.** The slot after `odo_slot` is `(odo_slot + 1) % ODO_SLOTS`, so it goes 0, 1, 2, 0, 1, …
 - **`constexpr`.** `newestSlot()` is `constexpr`, so `Checks.hpp` can run it during the build. Give every variable a starting value where you declare it (`int8_t best = -1;`). A variable without one gives `uninitialized variable in 'constexpr' function`.
 
 This PCB has no power-fail input wired (`PIN_POWER_FAIL` is not in `pinMap.h`), so on the car `saveOdometer()` is never called yet. You test it on the bench.
@@ -284,7 +285,7 @@ saveOdometer(odometer_integral);
 Turn the power off and on 4 times. The odometer on the driver page shows `1.00000`, `2.00000`, `3.00000`, `4.00000` km: each boot loads the last value and saves 1 km more, and the slots wrap. Don't flash between power cycles: flashing usually erases the EEPROM too (unless the chip's EESAVE fuse is set). Remove the 2 lines when you're done. Commit with the message `Odometer in EEPROM`.
 
 ### Task 11: SD logger (advanced, optional, +5 bonus)
-Implement `SdLogger::log()` and `SdLogger::service()` in `lib/SD_buffer/SD.hpp`. `writeBuf()` and `flushAll()` are done for you. Each function has numbered steps in its comment.
+Implement `SdLogger::log()` and `SdLogger::service()` in `lib/SdBuffer/SD.hpp`. `writeBuf()` and `flushAll()` are done for you. Each function has numbered steps in its comment.
 
 #### Background
 - **A class keeps state.** `SdLogger` is a class: its variables (`buf`, `count`, `active`, `pending`, `dropped`) keep their values between calls. `log()` and `service()` are functions inside the class that read and change them. Inside them, you use the variables by name, like `count[active]`.
@@ -309,8 +310,8 @@ The dash sends telemetry to the pit over an HC-12 radio. `lib/Radio/` already bu
 #### What to do
 1. **Design.** In `answers.md`, fill in the table: for each of the 24 bytes, which value it holds, its type and its byte order. Say why the pit crew needs each value. Commit with the message `Radio design`, then show me before going on.
 2. **Firmware.** In `lib/Radio/Radio.cpp`, fill in `updateVcu()` to write `frame.data` exactly as in your table.
-3. **Timing.** In `loop()` in `src/main.cpp`, call `radio.updateVcu()` every `RADIO_PERIOD_MS`. Use `millis()` and `lastRadioMs`, like the button timing in Homework 4.2 Task 4. No `delay()`.
-4. **Ground station.** In `tools/ground_station.py`, implement `find_frames()` (steps in its comment), then `decode_vcu()` to match your table. `python3 tools/ground_station.py` tests `find_frames()`. To decode real data, save the ground HC-12's bytes to a file with a serial terminal, then run `python3 tools/ground_station.py capture.bin`.
+3. **Timing.** In `loop()` in `src/main.cpp`, call `radio.updateVcu()` every `RADIO_PERIOD_MS`. Use `millis()` and `last_radio_ms`, like the button timing in Homework 4.2 Task 4. No `delay()`.
+4. **Ground station.** In `tools/ground_station.py`, implement `findFrames()` (steps in its comment), then `decodeVcu()` to match your table. `python3 tools/ground_station.py` tests `findFrames()`. To decode real data, save the ground HC-12's bytes to a file with a serial terminal, then run `python3 tools/ground_station.py capture.bin`.
 
 Check: `python3 tools/ground_station.py` prints `self-check ok`, and the project builds. Commit with the message `Radio telemetry`, then push.
 

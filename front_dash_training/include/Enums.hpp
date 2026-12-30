@@ -1,9 +1,11 @@
 /**
  * @file Enums.hpp
- * @author Planeson, Red Bird Racing
+ * @author Planeson (carson.cpk@proton.me)
  * @brief Enumeration definitions for the VCU
  * @version 1.3.1
  * @date 2026-02-09
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 
 #ifndef ENUMS_HPP

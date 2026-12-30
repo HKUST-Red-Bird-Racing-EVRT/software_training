@@ -1,10 +1,12 @@
 /**
  * @file DefaultPage.tpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Status page.
- * @version 1.1
- * @date 2026-09-30
+ * @version 1.1.1
+ * @date 2026-12-30
  * @see Page.hpp, Page.tpp
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]
@@ -63,19 +65,19 @@ void DefaultPage::setup()
  */
 void DefaultPage::update(uint8_t item)
 {
-	const bool noData = stale(Src::Pedal); // no 0x700 frame for 500 ms
+	const bool no_data = stale(Src::Pedal); // no 0x700 frame for 500 ms
 	switch (item)
 	{
 	case 0: // car status at (4,0), 5 chars
 		lcd.setCursorQueued(4, 0);
-		if (noData)
+		if (no_data)
 			lcd.printQueued(F("N/A  "));
 		else
 			printCarStatusQueued(car.pedal.status.bits.car_status);
 		break;
 	case 1: // HV ready at (14,0), 1 char
 		lcd.setCursorQueued(14, 0);
-		if (noData)
+		if (no_data)
 			lcd.writeQueued('?');
 		else if (car.pedal.status.bits.hv_ready)
 			lcd.writeQueued('Y');
@@ -84,20 +86,20 @@ void DefaultPage::update(uint8_t item)
 		break;
 	case 2:
 		// PROJECT TODO (Task 7): brake at (6,1), 4 chars. Move the cursor like case 0, then:
-		//   noData                          -> "N/A "
+		//   no_data                          -> "N/A "
 		//   car.pedal.faults.bits.brake_high -> "HIGH"
 		//   car.pedal.faults.bits.brake_low  -> "LOW "
 		//   otherwise                       -> "OK  "
 		break;
 	case 3:
 		// PROJECT TODO (Task 7): pedal fault at (6,2), 5 chars:
-		//   noData -> "N/A  ", fault_exceeded -> "STOP ", fault_active -> "FAULT", otherwise "OK   "
+		//   no_data -> "N/A  ", fault_exceeded -> "STOP ", fault_active -> "FAULT", otherwise "OK   "
 		break;
 	case 4:
 		// PROJECT TODO (Task 7): APPS detail at (0,3), 18 chars. Print the first one that is set:
 		//   apps_5v_low -> "APPS 5V LOW", apps_5v_high -> "APPS 5V HIGH",
 		//   apps_3v3_low -> "APPS 3V3 LOW", apps_3v3_high -> "APPS 3V3 HIGH".
-		// Pad with spaces to 18 chars. If none is set, or noData, print 18 spaces.
+		// Pad with spaces to 18 chars. If none is set, or no_data, print 18 spaces.
 		break;
 	}
 }

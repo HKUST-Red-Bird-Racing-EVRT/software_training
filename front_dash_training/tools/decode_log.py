@@ -20,7 +20,7 @@ import sys
 REC = struct.Struct("<IHB8s")  # millis, can_id | bus << 12, dlc, data (15 bytes)
 
 
-def decode(raw):
+def decodeLog(raw):
     """Yield (ms, bus, can_id, data) per record. data has dlc bytes.
 
     A trailing partial record (power cut mid-write) is dropped.
@@ -37,13 +37,13 @@ def decode(raw):
     raise NotImplementedError
 
 
-def _self_check():
+def _selfCheck():
     rec = lambda ms, cid, dlc, data: REC.pack(ms, cid, dlc, bytes(data))
     raw = rec(1234, 0x1701, 3, [1, 2, 3, 0, 0, 0, 0, 0]) + rec(1240, 0x0700, 8, range(8)) + b"\x01\x02"
-    assert list(decode(raw)) == [(1234, 1, 0x701, b"\x01\x02\x03"), (1240, 0, 0x700, bytes(range(8)))], "basic decode"
-    assert list(decode(b"")) == [], "empty file"
+    assert list(decodeLog(raw)) == [(1234, 1, 0x701, b"\x01\x02\x03"), (1240, 0, 0x700, bytes(range(8)))], "basic decode"
+    assert list(decodeLog(b"")) == [], "empty file"
     try:
-        list(decode(rec(1, 0x700, 8, range(8)) + rec(2, 0x700, 9, range(8))))
+        list(decodeLog(rec(1, 0x700, 8, range(8)) + rec(2, 0x700, 9, range(8))))
         raise AssertionError("dlc > 8 must raise ValueError")
     except ValueError as e:
         assert "15" in str(e), "error must name the byte offset (15)"
@@ -52,10 +52,10 @@ def _self_check():
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        _self_check()
+        _selfCheck()
         sys.exit()
     print("ms,bus,id,dlc," + ",".join(f"d{i}" for i in range(8)))
     with open(sys.argv[1], "rb") as fh:
-        for ms, bus, cid, data in decode(fh.read()):
+        for ms, bus, cid, data in decodeLog(fh.read()):
             cols = [str(b) for b in data] + [""] * (8 - len(data))
             print(f"{ms},{bus},0x{cid:03X},{len(data)}," + ",".join(cols))

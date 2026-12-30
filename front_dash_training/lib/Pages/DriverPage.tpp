@@ -1,10 +1,12 @@
 /**
  * @file DriverPage.tpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Driver page.
- * @version 1.1
- * @date 2026-09-30
  * @see Page.hpp, Page.tpp
+ * @version 1.1.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 
 /** @brief Main page: speed, RPM, odometer, pack current bar and car status. */
@@ -15,13 +17,13 @@ public:
     void update(uint8_t item) override;
 
 private:
-    void updatepwr();      ///< Pack current bar
-    void updaterpm();      ///< Motor RPM
-    void update_car_spd(); ///< Speed in km/h
-    void updateodo();      ///< Odometer in km
+    void updatePwr();      ///< Pack current bar
+    void updateRpm();      ///< Motor RPM
+    void updateCarSpeed(); ///< Speed in km/h
+    void updateOdometer(); ///< Odometer in km
 };
 
-void DriverPage::updatepwr(){
+void DriverPage::updatePwr(){
 	// Sign at col 8, 9-cell magnitude bar at cols 9-17.
 	int16_t current = static_cast<int16_t>(static_cast<uint16_t>(bms.raw_data[BMS_BYTE_CURRENT]) |
 	                                        (static_cast<uint16_t>(bms.raw_data[BMS_BYTE_CURRENT + 1]) << 8));
@@ -40,7 +42,7 @@ void DriverPage::updatepwr(){
 	}
 }
 
-void DriverPage::updaterpm(){
+void DriverPage::updateRpm(){
 	lcd.setCursorQueued(4,1);
 	uint16_t rpm = (uint32_t)absU16(motor_rpm) * rpm_calc::MAX_MOTOR_RPM / rpm_calc::MAX_MOTOR_RPM_READING;
 	char rpm_str[5];
@@ -53,7 +55,7 @@ void DriverPage::updaterpm(){
 	lcd.printQueued(rpm_str);
 }
 
-void DriverPage::update_car_spd(){
+void DriverPage::updateCarSpeed(){
 	lcd.setCursorQueued(4,0);
 	uint8_t speed = absU16(motor_rpm) / rpm_calc::RPM_TO_KMH_DIVISOR;
 	char speed_str[5];
@@ -67,7 +69,7 @@ void DriverPage::update_car_spd(){
 	lcd.printQueued(speed_str);
 }
 
-void DriverPage::updateodo(){
+void DriverPage::updateOdometer(){
 	lcd.setCursorQueued(0, 3);
 	uint32_t odometer = odometer_integral / rpm_calc::RPM_INTEGRAL_TO_KM_DIVISOR;
 	char odometer_str[ODO_STR_LENGTH];
@@ -132,7 +134,7 @@ void DriverPage::update(uint8_t item)
 		}
 		break;
 	case 1:
-		updateodo();
+		updateOdometer();
 		break;
 	case 2:
 		if (stale(Src::Motor))
@@ -141,7 +143,7 @@ void DriverPage::update(uint8_t item)
 			lcd.printQueued(F("  --"));
 		}
 		else
-			update_car_spd();
+			updateCarSpeed();
 		break;
 	case 3:
 		if (stale(Src::Motor))
@@ -150,7 +152,7 @@ void DriverPage::update(uint8_t item)
 			lcd.printQueued(F("  --"));
 		}
 		else
-			updaterpm();
+			updateRpm();
 		break;
 	case 4:
 		if (stale(Src::Bms))
@@ -159,7 +161,7 @@ void DriverPage::update(uint8_t item)
 			lcd.printQueued(F("  no BMS  "));
 		}
 		else
-			updatepwr();
+			updatePwr();
 		break;
 	}
 }

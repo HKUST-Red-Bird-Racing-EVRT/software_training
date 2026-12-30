@@ -1,9 +1,11 @@
 /**
  * @file pinMap.h
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Pin assignments for the GEN6 front dash PCB, U1 = ATmega328P TQFP-32.
  * @version 2.0
  * @date 2026-10-27
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]

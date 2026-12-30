@@ -1,10 +1,12 @@
 /**
  * @file BMSPage.tpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief BMS debug page.
  * @version 1.1
  * @date 2026-09-30
  * @see Page.hpp, Page.tpp
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 
 /** @brief BMS debug page: fault byte, temperature, status, max/min cell voltage. */

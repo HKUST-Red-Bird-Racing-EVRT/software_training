@@ -1,11 +1,12 @@
 /**
  * @file Radio.hpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief HC-12 telemetry transmitter.
  * @version 1.0
- * @date 2026-08-3
+ * @date 2026-08-03
  *
- * @copyright Copyright (c) 2026
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ *
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]

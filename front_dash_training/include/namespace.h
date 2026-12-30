@@ -1,16 +1,18 @@
 /**
  * @file namespace.h
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief LCD update timing and RPM / speed / odometer conversion constants.
- * @version 1.0
- * @date 2026-10-27
+ * @version 1.0.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 #ifndef FRONT_DASH_NAMESPACE_H
 #define FRONT_DASH_NAMESPACE_H
 
 #include <Arduino.h>
 #include <mcp2515.h>
-#include "Dash_I2C.hpp"
+#include "LcdI2c.hpp"
 #include <stdint.h>
 #include <SoftwareSerial.h>
 
@@ -27,13 +29,13 @@ inline uint16_t absU16(int16_t v)
 /** @brief LCD refresh timing. */
 namespace lcd_update
 {
-	constexpr uint8_t cycle_rate = 4;                           ///< Full page refreshes per second
-	constexpr uint8_t update_items = 5;                         ///< Fields per page
-	constexpr uint8_t update_count = cycle_rate * update_items; ///< LCD ticks per second
+	constexpr uint8_t CYCLE_RATE = 4;                           ///< Full page refreshes per second
+	constexpr uint8_t UPDATE_ITEMS = 5;                         ///< Fields per page
+	constexpr uint8_t UPDATE_COUNT = CYCLE_RATE * UPDATE_ITEMS; ///< LCD ticks per second
 
-	static_assert((1000 / update_count) * update_count == 1000, "update_count must be a factor of 1000 to avoid truncation.");
+	static_assert((1000 / UPDATE_COUNT) * UPDATE_COUNT == 1000, "UPDATE_COUNT must be a factor of 1000 to avoid truncation.");
 
-	constexpr uint8_t update_interval_ms = 1000 / update_count; ///< Time between LCD ticks
+	constexpr uint8_t UPDATE_INTERVAL_MS = 1000 / UPDATE_COUNT; ///< Time between LCD ticks
 }
 
 /** @brief Motor RPM to speed and distance conversion. */
@@ -58,16 +60,16 @@ namespace rpm_calc
 	constexpr uint16_t SECONDS_PER_HOUR = 3600;								 /**< Seconds per hour. */
 	constexpr uint8_t NUM_DECIMAL_PLACE = 5;								 /**< Number of decimal places (added 4 to become meter) */
 	constexpr uint32_t FIXED_POINT_MULTIPLIER = ipow(10, NUM_DECIMAL_PLACE); /**< Multiplier to adjust for decimal places */
-	constexpr double PI_ = 3.1415926535897932384626433832795;				 /**< Value of pi, unnamed to avoid clashing with Arduino.h's definition. */
+	constexpr double PI_VALUE = 3.1415926535897932384626433832795;				 /**< Value of pi, avoiding Arduino.h's PI macro. */
 
 	/** @brief Divide the motor RPM reading by this to get km/h. */
 	constexpr uint16_t RPM_TO_KMH_DIVISOR = (double)MAX_TORQUE_VAL / MAX_MOTOR_RPM /
-												WHEEL_DIAMETER_MM / PI_ * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR +
+												WHEEL_DIAMETER_MM / PI_VALUE * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR +
 											0.5f;
 	/** @brief Divide odometer_integral by this to get km with NUM_DECIMAL_PLACE decimals. */
 	constexpr uint32_t RPM_INTEGRAL_TO_KM_DIVISOR = (double)MAX_TORQUE_VAL / MAX_MOTOR_RPM /
-														WHEEL_DIAMETER_MM / PI_ * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR *
-														lcd_update::update_count * SECONDS_PER_HOUR / FIXED_POINT_MULTIPLIER +
+														WHEEL_DIAMETER_MM / PI_VALUE * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR *
+														lcd_update::UPDATE_COUNT * SECONDS_PER_HOUR / FIXED_POINT_MULTIPLIER +
 													0.5f;
 }
 #endif // FRONT_DASH_NAMESPACE_H

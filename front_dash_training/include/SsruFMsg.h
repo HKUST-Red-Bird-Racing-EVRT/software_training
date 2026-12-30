@@ -1,3 +1,13 @@
+/**
+ * @file SsruFMsg.h
+ * @author ChiHo (nganchihon@gmail.com),
+ *         Planeson (carson.cpk@proton.me)
+ * @brief Front SSRU CAN message structures.
+ * @version 1.0.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ */
 #ifndef SSRU_F_MSG_H
 #define SSRU_F_MSG_H
 
@@ -11,7 +21,7 @@ typedef struct{
     uint8_t imu1_a_z;
     uint8_t imu1_g_x;
 
-} ssru_f_700_t;
+} SsruF700;
 
 typedef struct{
     uint8_t imu1_g_y;
@@ -23,16 +33,16 @@ typedef struct{
     uint8_t imu2_g_y;
     uint8_t imu2_g_z;
 
-} ssru_f_701_t;
+} SsruF701;
 
 typedef struct{
     uint16_t encoder;
-} ssru_f_702_t;
+} SsruF702;
 
 typedef struct{
     uint16_t braketemp1_in;
     uint16_t braketemp2_in;
     uint16_t whatever_temp;
-} ssru_f_703_t;
+} SsruF703;
 
 #endif

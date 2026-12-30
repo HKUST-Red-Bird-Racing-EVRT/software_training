@@ -13,6 +13,9 @@ gen6 dash/.pio
 # Ignore compiled documentation
 docs
 
+# Ignore python cache files
+*/__pycache__/
+
 #test things
 src/(lcdtest)main.cpp.old
 src/(gpiotest)main.cpp.old

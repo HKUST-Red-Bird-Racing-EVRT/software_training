@@ -1,9 +1,12 @@
 /**
  * @file Structs.h
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Radio frame, telemetry placeholders and BMS state.
  * @version 1.0
  * @date 2026-10-27
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ *
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]

@@ -1,10 +1,13 @@
 /**
  * @file DashState.hpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief Car state decoded from the VCU telemetry frames.
  * @version 1.0
  * @date 2026-05-30
- * @see can.h, Enums.h
+ * @see can.h, Enums.hpp
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ *
  *
  * ====== Trainee Information ======
  * @author Trainee Name: [Your Name]

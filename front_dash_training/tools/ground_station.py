@@ -3,7 +3,7 @@
 Usage: python3 tools/ground_station.py capture.bin
     capture.bin holds the raw bytes from the ground station's HC-12, saved to a file by a
     serial terminal that can log to a file (115200 baud).
-Run with no arguments for a self-check of find_frames().
+Run with no arguments for a self-check of findFrames().
 
 Trainee Name: [Your Name]
 
@@ -25,7 +25,7 @@ FRAME = struct.Struct("<BIB24sB")
 TYPE_VCU = 0
 
 
-def find_frames(raw):
+def findFrames(raw):
     """Yield (time, type, data) for every good frame in raw (bytes).
 
     Skip garbage between frames, and frames whose checksum is wrong.
@@ -42,7 +42,7 @@ def find_frames(raw):
     raise NotImplementedError
 
 
-def decode_vcu(data):
+def decodeVcu(data):
     """Turn the 24 data bytes of a VCU frame into a dict, following your table in answers.md."""
     # PROJECT TODO (Task 12): unpack data with a struct format that matches your table,
     # e.g. "<BBHHhhHH8s2x" means 2 x uint8, 2 x uint16, 2 x int16, 2 x uint16, 8 raw bytes,
@@ -50,7 +50,7 @@ def decode_vcu(data):
     raise NotImplementedError
 
 
-def _self_check():
+def _selfCheck():
     def frame(time, typ, data, corrupt=False):
         body = struct.pack("<IB24s", time, typ, bytes(data))
         return bytes([START]) + body + bytes([(sum(body) + corrupt) & 0xFF])
@@ -58,17 +58,17 @@ def _self_check():
     good1 = frame(1000, TYPE_VCU, range(24))
     good2 = frame(1100, TYPE_VCU, [0x7E] * 24)  # data full of start bytes
     raw = b"\x01\x7E\x02" + good1 + frame(1050, TYPE_VCU, range(24), corrupt=True) + good2 + good1[:10]
-    assert list(find_frames(raw)) == [(1000, TYPE_VCU, bytes(range(24))), (1100, TYPE_VCU, bytes([0x7E] * 24))], \
-        "find_frames must return the 2 good frames only"
-    assert list(find_frames(b"")) == [], "empty input"
+    assert list(findFrames(raw)) == [(1000, TYPE_VCU, bytes(range(24))), (1100, TYPE_VCU, bytes([0x7E] * 24))], \
+        "findFrames must return the 2 good frames only"
+    assert list(findFrames(b"")) == [], "empty input"
     print("self-check ok")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        _self_check()
+        _selfCheck()
         sys.exit()
     with open(sys.argv[1], "rb") as fh:
-        for time, typ, data in find_frames(fh.read()):
+        for time, typ, data in findFrames(fh.read()):
             if typ == TYPE_VCU:
-                print(time, decode_vcu(data))
+                print(time, decodeVcu(data))

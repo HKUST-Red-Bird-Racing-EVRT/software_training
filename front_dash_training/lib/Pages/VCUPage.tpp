@@ -1,10 +1,12 @@
 /**
  * @file VCUPage.tpp
- * @author ChiHo Ngan, Red Bird Racing
+ * @author ChiHo (nganchihon@gmail.com)
  * @brief VCU debug page.
- * @version 1.1
- * @date 2026-09-30
+ * @version 1.1.1
+ * @date 2026-12-29
  * @see Page.hpp, Page.tpp
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
  */
 
 /** @brief VCU debug page: motor error word, car state, POT and throttle. */
@@ -78,7 +80,7 @@ void VCUPage::update(uint8_t item)
 			lcd.printQueued(F("---"));
 		}
 		else
-			updatethrottle(15, 3);
+			updateThrottle(15, 3);
 		break;
 	}
 }
