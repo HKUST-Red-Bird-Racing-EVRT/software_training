@@ -339,26 +339,23 @@ void handleVcuFrame()
 {
 	switch (rx_frame.can_id)
 	{
-	case 0x700: // VCU pedals, 10-bit fields packed by TelemetryFramePedal::toCanFrame()
-		car.pedal.fromCanFrame(rx_frame);
+	case TELEMETRY_PEDAL_MSG:
+		car.pedal.unpack(rx_frame);
 		last_rx_ms[static_cast<uint8_t>(Src::Pedal)] = millis();
 		break;
-	case 0x701: // VCU motor
-	{
-		TelemetryFrameMotor m{};
-		m.fromCanFrame(rx_frame);
-		torque_val = static_cast<int16_t>(m.torque_val);
-		motor_rpm = static_cast<int16_t>(m.motor_rpm);
+	case TELEMETRY_MOTOR_MSG:
+		car.motor.unpack(rx_frame);
+		torque_val = static_cast<int16_t>(car.motor.torque_val);
+		motor_rpm = static_cast<int16_t>(car.motor.motor_rpm);
 		// Faults latch while driving, so a one-frame fault stays on screen until the encoder button clears it.
 		if (has_started)
 		{
-			motor_warn |= m.motor_warn;
-			motor_error |= m.motor_error;
+			motor_warn |= car.motor.motor_warn;
+			motor_error |= car.motor.motor_error;
 		}
-	}
 		last_rx_ms[static_cast<uint8_t>(Src::Motor)] = millis();
 		break;
-	case 0x710: // VCU BMS
+	case TELEMETRY_BMS_MSG:
 		memcpy(bms.raw_data, rx_frame.data, 8);
 		bms.status = BmsStatus::Started;
 		last_rx_ms[static_cast<uint8_t>(Src::Bms)] = millis();

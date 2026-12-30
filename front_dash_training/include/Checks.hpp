@@ -52,25 +52,39 @@ namespace checks
 	constexpr bool signed2(int8_t v, const char *want) { char b[8] = {}; formatSignedInt2(v, b); return eq(b, want); }
 	constexpr bool fixed2(uint16_t v, const char *want) { char b[8] = {}; formatFixedPoint2(v, b); return eq(b, want); }
 
+	// Test frames, packed the way the VCU does it. The dash itself never sends on CAN.
+	constexpr can_frame packPedal(uint16_t a5, uint16_t a3, uint16_t br, uint16_t hall, uint8_t st, uint8_t ft)
+	{
+		return can_frame{
+			TELEMETRY_PEDAL_MSG, 8,
+			static_cast<__u8>(a5 & 0xFF),
+			static_cast<__u8>(((a5 >> 8) & 0x03) | ((a3 & 0x3F) << 2)),
+			static_cast<__u8>(((a3 >> 6) & 0x0F) | ((br & 0x0F) << 4)),
+			static_cast<__u8>(((br >> 4) & 0x3F) | ((hall & 0x03) << 6)),
+			static_cast<__u8>((hall >> 2) & 0xFF),
+			st, ft, 0x00};
+	}
+	constexpr can_frame packMotor(uint16_t tq, uint16_t rpm, uint16_t err, uint16_t warn)
+	{
+		return can_frame{
+			TELEMETRY_MOTOR_MSG, 8,
+			static_cast<__u8>(tq & 0xFF), static_cast<__u8>(tq >> 8),
+			static_cast<__u8>(rpm & 0xFF), static_cast<__u8>(rpm >> 8),
+			static_cast<__u8>(err & 0xFF), static_cast<__u8>(err >> 8),
+			static_cast<__u8>(warn & 0xFF), static_cast<__u8>(warn >> 8)};
+	}
+
 	constexpr bool pedalRoundTrip(uint16_t a5, uint16_t a3, uint16_t br, uint16_t hall, uint8_t st, uint8_t ft)
 	{
-		TelemetryFramePedal in{};
-		in.apps_5v = a5;
-		in.apps_3v3 = a3;
-		in.brake = br;
-		in.hall_sensor = hall;
-		in.status.byte = st;
-		in.faults.byte = ft;
 		TelemetryFramePedal out{};
-		out.fromCanFrame(in.toCanFrame());
+		out.unpack(packPedal(a5, a3, br, hall, st, ft));
 		return out.apps_5v == a5 && out.apps_3v3 == a3 && out.brake == br && out.hall_sensor == hall &&
 			   out.status.byte == st && out.faults.byte == ft;
 	}
 	constexpr bool motorRoundTrip(uint16_t tq, uint16_t rpm, uint16_t err, uint16_t warn)
 	{
-		TelemetryFrameMotor in{tq, rpm, err, warn};
 		TelemetryFrameMotor out{};
-		out.fromCanFrame(in.toCanFrame());
+		out.unpack(packMotor(tq, rpm, err, warn));
 		return out.torque_val == tq && out.motor_rpm == rpm && out.motor_error == err && out.motor_warn == warn;
 	}
 

@@ -102,7 +102,7 @@ Read these files in this order. Every task assumes you know them. Each file has 
 1. `src/main.cpp`: only `setup()` and `loop()`. Find out: what happens every `loop()`, and what happens every LCD tick?
 2. `lib/Pages/Page.hpp`: the page interface. Find out: why `update()` must not change any variables (read the warning on it).
 3. `lib/Pages/VCUPage.tpp`: a finished page. Find out: how a page moves the cursor, prints a field, and shows `N/A` when the data is old. Task 7 works the same way.
-4. `include/DashState.hpp`: how the VCU packs its CAN frames. Find out: what `car.pedal.status.bits.hv_ready` is. (`status` is a union: the same byte, read either as a whole `byte` or as single named `bits`.)
+4. `include/DashState.hpp`: what is in the CAN frames from the VCU. Find out: what `car.pedal.status.bits.hv_ready` is. (`status` is a union: the same byte, read either as a whole `byte` or as single named `bits`.)
 
 ## Part 1
 ### Task 1: Pin map (8 marks)
@@ -222,19 +222,19 @@ There is no check for this one. Read your code against the layout carefully. (be
 
 ## Part 3: CAN
 ### Task 8: Motor frame (5 marks)
-Finish `TelemetryFrameMotor::fromCanFrame()` in `include/DashState.hpp`. It is a member function, like `toCanFrame()`: it reads a received frame and sets the struct's own fields. `motor_rpm` is done for you as an example.
+Finish `TelemetryFrameMotor::unpack()` in `include/DashState.hpp`. The dash only listens to the VCU: when a frame arrives, `handleVcuFrame()` in `main.cpp` calls `car.motor.unpack(rx_frame)`. It is a member function, so it sets the struct's own fields. `motor_rpm` is done for you as an example.
 
 #### Background
-The VCU packs each 16-bit value into 2 bytes, little-endian: the low byte first. This is the same `& 0xFF` and `>> 8` split you saw in Homework 5. To join 2 bytes back into one value, shift the high byte up 8 bits and join the low byte with `|`: `low | (high << 8)`. The byte positions are in the comment on `TelemetryFrameMotor::toCanFrame()`, just above.
+The VCU packs each 16-bit value into 2 bytes, little-endian: the low byte first. This is the same `& 0xFF` and `>> 8` split you saw in Homework 5. To join 2 bytes back into one value, shift the high byte up 8 bits and join the low byte with `|`: `low | (high << 8)`. The byte positions are in the comment on `TelemetryFrameMotor::unpack()`.
 
 #### What to do
-1. Read the comment on `TelemetryFrameMotor::toCanFrame()` and write down which 2 bytes hold `torque_val`, `motor_warn` and `motor_error`.
+1. Read the comment on `TelemetryFrameMotor::unpack()` and write down which 2 bytes hold `torque_val`, `motor_warn` and `motor_error`.
 2. For each one, write a line like the `motor_rpm` line, with its 2 bytes.
 
-Check: `CHECK_TASK_8`. It packs test values with `toCanFrame()` and checks that your `fromCanFrame()` gives them back. Commit with the message `Unpack motor frame`.
+Check: `CHECK_TASK_8`. It packs test values the way the VCU does and checks that your `unpack()` gives them back. Commit with the message `Unpack motor frame`.
 
 ### Task 9: Pedal frame (10 marks)
-Finish `TelemetryFramePedal::fromCanFrame()` in `include/DashState.hpp`. `status`, `faults` and `apps_5v` are done for you. It's the exact reverse of `TelemetryFramePedal::toCanFrame()` just above it: four 10-bit fields in one 40-bit little-endian number. Here is where every bit is:
+Finish `TelemetryFramePedal::unpack()` in `include/DashState.hpp`. `status`, `faults` and `apps_5v` are done for you. The VCU packs four 10-bit fields into one 40-bit little-endian number. Here is where every bit is:
 ```
 data[0]   data[1]   data[2]   data[3]   data[4]
 55555555  33333355  BBBB3333  HHBBBBBB  HHHHHHHH
@@ -249,7 +249,7 @@ Little-endian means the lowest bits come first. So `apps_5v` is all 8 bits of `d
 - `>> n` moves bits down by `n`, dropping the lowest `n`. `data[1] >> 2` keeps only the top 6 bits.
 - `<< n` moves bits up by `n`, to make room for the bits that go below.
 - `|` joins two parts that don't overlap.
-- `fromCanFrame()` is `constexpr`, so the compiler can run it during the build (that's how `Checks.hpp` tests it). Inside it, use only arithmetic: no `Serial`, no `millis()`.
+- `unpack()` is `constexpr`, so the compiler can run it during the build (that's how `Checks.hpp` tests it). Inside it, use only arithmetic: no `Serial`, no `millis()`.
 
 #### What to do
 For `apps_3v3`, `brake` and `hall_sensor`:
