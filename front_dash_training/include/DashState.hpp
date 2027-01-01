@@ -107,7 +107,7 @@ struct TelemetryFramePedal
         faults.byte = f.data[6];
         // apps_5v bits 7-0 are all of data[0]. Its bits 9-8 are the low 2 bits of
         // data[1], so mask them with 0x03 and shift them up 8. Then join with |.
-        apps_5v = static_cast<uint16_t>(f.data[0] | ((f.data[1] & 0x03) << 8));
+        apps_5v = static_cast<uint16_t>(((f.data[1] & 0x03) << 8) | f.data[0]);
         // PROJECT TODO (Task 9): apps_3v3, brake and hall_sensor, the same way. For each one,
         // find its bits in the diagram above, cut them out with & (mask) and
         // >> (shift down), move them to the right place with <<, and join with |.
