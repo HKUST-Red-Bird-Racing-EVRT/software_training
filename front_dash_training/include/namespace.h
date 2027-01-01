@@ -1,0 +1,75 @@
+/**
+ * @file namespace.h
+ * @author ChiHo (nganchihon@gmail.com)
+ * @brief LCD update timing and RPM / speed / odometer conversion constants.
+ * @version 1.0.1
+ * @date 2026-12-29
+ *
+ * @copyright Copyright (c) 2026 Red Bird Racing
+ */
+#ifndef FRONT_DASH_NAMESPACE_H
+#define FRONT_DASH_NAMESPACE_H
+
+#include <Arduino.h>
+#include <mcp2515.h>
+#include "LcdI2c.hpp"
+#include <stdint.h>
+#include <SoftwareSerial.h>
+
+/**
+ * @brief Absolute value of an int16_t, valid for INT16_MIN.
+ * @return |v| as uint16_t.
+ */
+inline uint16_t absU16(int16_t v)
+{
+	return v < 0 ? static_cast<uint16_t>(-static_cast<int32_t>(v))
+				 : static_cast<uint16_t>(v);
+}
+
+/** @brief LCD refresh timing. */
+namespace lcd_update
+{
+	constexpr uint8_t CYCLE_RATE = 4;                           ///< Full page refreshes per second
+	constexpr uint8_t UPDATE_ITEMS = 5;                         ///< Fields per page
+	constexpr uint8_t UPDATE_COUNT = CYCLE_RATE * UPDATE_ITEMS; ///< LCD ticks per second
+
+	static_assert((1000 / UPDATE_COUNT) * UPDATE_COUNT == 1000, "UPDATE_COUNT must be a factor of 1000 to avoid truncation.");
+
+	constexpr uint8_t UPDATE_INTERVAL_MS = 1000 / UPDATE_COUNT; ///< Time between LCD ticks
+}
+
+/** @brief Motor RPM to speed and distance conversion. */
+namespace rpm_calc
+{
+	/** @return base^exp at compile time. */
+	constexpr uint32_t ipow(uint32_t base, unsigned exp)
+	{
+		return exp == 0 ? 1u : base * ipow(base, exp - 1);
+	}
+
+	constexpr uint8_t GEAR_RATIO_NUMERATOR = 50;   /**< Gear ratio numerator of the drivetrain. */
+	constexpr uint8_t GEAR_RATIO_DENOMINATOR = 13; /**< Gear ratio denominator of the drivetrain. */
+
+	constexpr uint16_t WHEEL_DIAMETER_MM = 455;		  /**< Wheel diameter in millimeters (actual recorded). */
+	constexpr uint16_t MAX_MOTOR_RPM = 7000;		  /**< Maximum motor RPM. */
+	constexpr uint16_t MAX_MOTOR_RPM_READING = 32767; /**< Maximum motor RPM reading from CAN (2^15 - 1 for signed 16-bit). */
+	constexpr uint16_t MAX_TORQUE_VAL = 32767;		  /**< Maximum torque value for motor controller. */
+
+	constexpr uint32_t MM_PER_KM = (uint32_t)1000 * 1000;					 /**< Millimeters per kilometer. */
+	constexpr uint8_t MINUTES_PER_HOUR = 60;								 /**< Minutes per hour. */
+	constexpr uint16_t SECONDS_PER_HOUR = 3600;								 /**< Seconds per hour. */
+	constexpr uint8_t NUM_DECIMAL_PLACE = 5;								 /**< Number of decimal places (added 4 to become meter) */
+	constexpr uint32_t FIXED_POINT_MULTIPLIER = ipow(10, NUM_DECIMAL_PLACE); /**< Multiplier to adjust for decimal places */
+	constexpr double PI_VALUE = 3.1415926535897932384626433832795;				 /**< Value of pi, avoiding Arduino.h's PI macro. */
+
+	/** @brief Divide the motor RPM reading by this to get km/h. */
+	constexpr uint16_t RPM_TO_KMH_DIVISOR = (double)MAX_TORQUE_VAL / MAX_MOTOR_RPM /
+												WHEEL_DIAMETER_MM / PI_VALUE * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR +
+											0.5f;
+	/** @brief Divide odometer_integral by this to get km with NUM_DECIMAL_PLACE decimals. */
+	constexpr uint32_t RPM_INTEGRAL_TO_KM_DIVISOR = (double)MAX_TORQUE_VAL / MAX_MOTOR_RPM /
+														WHEEL_DIAMETER_MM / PI_VALUE * MM_PER_KM / MINUTES_PER_HOUR / GEAR_RATIO_DENOMINATOR * GEAR_RATIO_NUMERATOR *
+														lcd_update::UPDATE_COUNT * SECONDS_PER_HOUR / FIXED_POINT_MULTIPLIER +
+													0.5f;
+}
+#endif // FRONT_DASH_NAMESPACE_H
